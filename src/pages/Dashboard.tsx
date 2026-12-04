@@ -149,7 +149,9 @@ export default function Dashboard({ profile, isOwner, onLogout }: DashboardProps
     }
 
     try {
-      const downloadUrl = memorial.docxUrl || await refreshMemorialDownloadUrl(memorial.id);
+      // Sempre um link novo: o assinado do Supabase expira (1 h) e o guardado na tela
+      // (da geracao ou do detalhe) pode ja ter vencido -> 400 InvalidJWT "exp".
+      const downloadUrl = await refreshMemorialDownloadUrl(memorial.id);
       window.location.href = downloadUrl;
     } catch (error) {
       setGenerationError(getFriendlyErrorMessage(

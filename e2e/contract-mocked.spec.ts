@@ -164,6 +164,30 @@ test('desktop opens generated memorials, selects detail, downloads and deletes',
   await expect(page.getByRole('button', { name: 'Selecionar Projeto Telecom Alpha' })).toBeHidden();
 });
 
+// O link assinado do Supabase expira (1 h). O memorial guardado na tela pode carregar um
+// link antigo (da geracao ou do detalhe); o download tem de pedir um novo a API na hora.
+test('download asks the API for a fresh signed link instead of reusing an expired one', async ({ page }) => {
+  const expiredUrl = 'http://127.0.0.1:8000/downloads/expirado.docx';
+  await mockMemorials(page, [{ ...readyMemorial, download_url: expiredUrl }]);
+  await page.route(expiredUrl, async (route) => {
+    await route.fulfill({
+      status: 400,
+      json: { statusCode: '400', error: 'InvalidJWT', message: '"exp" claim timestamp check failed' },
+    });
+  });
+  await page.goto('/');
+
+  await page.getByRole('button', { name: 'Memoriais gerados' }).click();
+  await selectMemorial(page, 'Projeto Telecom Alpha');
+  await expect(page.getByText('Pronto para download')).toBeVisible();
+
+  const freshLinkRequest = page.waitForRequest('**/api/v1/memoriais/mem-ready-1/download');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Baixar Projeto Telecom Alpha' }).click();
+  await freshLinkRequest;
+  expect((await download).suggestedFilename()).toBe('telecom-alpha.docx');
+});
+
 test('mobile 390 keeps generated memorials accessible without critical horizontal overflow', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await mockMemorials(page);

@@ -208,11 +208,9 @@ export async function deleteMemorial(id: string): Promise<void> {
   await client.delete(`/api/v1/memoriais/${id}`);
 }
 
-export async function fetchMemorialDocxBlob(
-  id: string,
-  existingUrl?: string
-): Promise<Blob> {
-  const downloadUrl = existingUrl || await refreshMemorialDownloadUrl(id);
+// Pede o link assinado na hora: o que veio junto do memorial expira em 1 h.
+export async function fetchMemorialDocxBlob(id: string): Promise<Blob> {
+  const downloadUrl = await refreshMemorialDownloadUrl(id);
   const response = await fetch(downloadUrl);
   if (!response.ok) {
     throw new Error('Não foi possível carregar o preview do memorial.');

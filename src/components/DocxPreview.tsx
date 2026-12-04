@@ -25,7 +25,7 @@ export default function DocxPreview({ memorial }: DocxPreviewProps) {
 
     async function renderPreview() {
       try {
-        const blob = await fetchMemorialDocxBlob(memorial.id, memorial.docxUrl);
+        const blob = await fetchMemorialDocxBlob(memorial.id);
         if (cancelled || !container) return;
 
         container.innerHTML = '';
@@ -49,7 +49,7 @@ export default function DocxPreview({ memorial }: DocxPreviewProps) {
       cancelled = true;
       if (container) container.innerHTML = '';
     };
-  }, [memorial.docxUrl, memorial.id, memorial.status]);
+  }, [memorial.id, memorial.status]);
 
   const status = previewState?.memorialId === memorial.id ? previewState.status : 'loading';
 
